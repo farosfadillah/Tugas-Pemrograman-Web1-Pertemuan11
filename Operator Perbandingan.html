@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Operator Perbandingan JavaScript</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #111118;
+        --surface2: #1a1a24;
+        --border: rgba(255,255,255,0.07);
+        --accent: #7c6dfa;
+        --accent2: #f06292;
+        --accent3: #4dd9ac;
+        --text: #e8e8f0;
+        --muted: #7777aa;
+        --code-bg: #0d0d16;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Syne', sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Animated background grid */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(124,109,250,0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(124,109,250,0.04) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Glow blobs */
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.18;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .blob-1 { width: 500px; height: 500px; background: var(--accent); top: -150px; left: -150px; }
+      .blob-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; right: -100px; }
+      .blob-3 { width: 300px; height: 300px; background: var(--accent3); top: 40%; left: 55%; }
+
+      .wrapper {
+        position: relative;
+        z-index: 1;
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 60px 24px 80px;
+      }
+
+      /* Header */
+      header {
+        margin-bottom: 56px;
+        animation: fadeDown 0.7s ease both;
+      }
+
+      .tag {
+        display: inline-block;
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: rgba(124,109,250,0.12);
+        border: 1px solid rgba(124,109,250,0.3);
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        font-size: clamp(28px, 5vw, 46px);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        background: linear-gradient(135deg, #fff 30%, var(--accent) 80%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 20px;
+      }
+
+      .meta {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .meta-item strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .desc-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent3);
+        border-radius: 12px;
+        padding: 18px 22px;
+        font-size: 14px;
+        line-height: 1.75;
+        color: #aab0d0;
+        margin-top: 28px;
+      }
+
+      /* Grid */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      /* Card */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+        animation: fadeUp 0.5s ease both;
+      }
+
+      .card:hover {
+        border-color: rgba(124,109,250,0.4);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(124,109,250,0.12);
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .card:hover::before { opacity: 1; }
+
+      .card-number {
+        position: absolute;
+        top: 16px; right: 18px;
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        color: var(--muted);
+        opacity: 0.5;
+      }
+
+      .op-symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Mono', monospace;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--accent);
+        background: rgba(124,109,250,0.1);
+        border: 1px solid rgba(124,109,250,0.25);
+        border-radius: 8px;
+        padding: 4px 12px;
+        margin-bottom: 10px;
+        letter-spacing: 0.05em;
+      }
+
+      .op-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 14px;
+      }
+
+      .comparison-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-family: 'Space Mono', monospace;
+        font-size: 13px;
+      }
+
+      .val { color: #f8d07a; }
+      .op  { color: var(--accent2); font-weight: 700; }
+      .arrow { color: var(--muted); }
+
+      .result-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Space Mono', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+      }
+
+      .result-true {
+        color: var(--accent3);
+        background: rgba(77,217,172,0.12);
+        border: 1px solid rgba(77,217,172,0.3);
+      }
+
+      .result-false {
+        color: var(--accent2);
+        background: rgba(240,98,146,0.12);
+        border: 1px solid rgba(240,98,146,0.3);
+      }
+
+      .explanation {
+        font-size: 13px;
+        line-height: 1.7;
+        color: #8888bb;
+        margin-top: 10px;
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+      }
+
+      /* Conclusion card */
+      .card-conclusion {
+        grid-column: 1 / -1;
+        background: linear-gradient(135deg, rgba(124,109,250,0.08), rgba(77,217,172,0.06));
+        border-color: rgba(124,109,250,0.2);
+      }
+
+      .card-conclusion .op-name {
+        font-size: 18px;
+        background: linear-gradient(135deg, #fff, var(--accent3));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .card-conclusion .explanation {
+        font-size: 14px;
+        color: #9999cc;
+        border-top-color: rgba(255,255,255,0.06);
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 56px;
+        font-family: 'Space Mono', monospace;
+        letter-spacing: 0.05em;
+        animation: fadeUp 0.5s 1s ease both;
+        opacity: 0;
+        animation-fill-mode: forwards;
+      }
+
+      footer span { color: var(--accent2); }
+
+      /* Animations */
+      @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .card:nth-child(1) { animation-delay: 0.05s; }
+      .card:nth-child(2) { animation-delay: 0.10s; }
+      .card:nth-child(3) { animation-delay: 0.15s; }
+      .card:nth-child(4) { animation-delay: 0.20s; }
+      .card:nth-child(5) { animation-delay: 0.25s; }
+      .card:nth-child(6) { animation-delay: 0.30s; }
+      .card:nth-child(7) { animation-delay: 0.35s; }
+      .card:nth-child(8) { animation-delay: 0.40s; }
+      .card:nth-child(9) { animation-delay: 0.45s; }
+
+      @media (max-width: 600px) {
+        .grid { grid-template-columns: 1fr; }
+        .meta { flex-direction: column; gap: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="wrapper">
+      <header>
+        <div class="tag">Pemrograman Web — JavaScript</div>
+        <h1>Operator Perbandingan<br>JavaScript</h1>
+        <div class="meta">
+          <div class="meta-item"><div class="dot"></div><span>Nama: <strong>Faros Fadillah Robinson</strong></span></div>
+          <div class="meta-item"><div class="dot"></div><span>NIM: <strong>221011400436</strong></span></div>
+        </div>
+        <div class="desc-box">
+          Program ini dibuat untuk mempelajari <strong>operator perbandingan</strong> pada JavaScript. Operator perbandingan digunakan untuk membandingkan dua nilai dan menghasilkan nilai boolean — yaitu <code style="color:var(--accent3);font-family:'Space Mono',monospace">true</code> atau <code style="color:var(--accent2);font-family:'Space Mono',monospace">false</code>.
+        </div>
+      </header>
+
+      <div class="grid" id="cardGrid"></div>
+
+      <footer>Tugas Pemrograman Web &nbsp;<span>©</span>&nbsp; 2025</footer>
+    </div>
+
+    <script>
+      const a = 5, b = "5", c = 10;
+
+      const operators = [
+        {
+          symbol: "==",
+          name: "Sama Dengan",
+          expr: `5 == "5"`,
+          result: a == b,
+          explanation: "Operator == membandingkan nilai saja, tanpa memeriksa tipe data. Nilai 5 (number) dan \"5\" (string) dianggap setara setelah konversi tipe otomatis, sehingga hasilnya true."
+        },
+        {
+          symbol: "===",
+          name: "Sama Persis",
+          expr: `5 === "5"`,
+          result: a === b,
+          explanation: "Operator === membandingkan nilai sekaligus tipe data. Meskipun nilainya sama, tipe number dan string berbeda, sehingga hasilnya false."
+        },
+        {
+          symbol: "!=",
+          name: "Tidak Sama Dengan",
+          expr: "5 != 10",
+          result: a != c,
+          explanation: "Operator != mengecek apakah dua nilai berbeda, tanpa memperhatikan tipe data. Karena 5 ≠ 10, hasilnya true."
+        },
+        {
+          symbol: "!==",
+          name: "Tidak Sama Persis",
+          expr: `5 !== "5"`,
+          result: a !== b,
+          explanation: "Operator !== mengecek perbedaan nilai atau tipe data. Karena tipe number dan string berbeda, hasilnya true."
+        },
+        {
+          symbol: ">",
+          name: "Lebih Besar Dari",
+          expr: "10 > 5",
+          result: c > a,
+          explanation: "Operator > mengecek apakah nilai kiri lebih besar dari nilai kanan. Karena 10 > 5, hasilnya true."
+        },
+        {
+          symbol: "<",
+          name: "Lebih Kecil Dari",
+          expr: "5 < 10",
+          result: a < c,
+          explanation: "Operator < mengecek apakah nilai kiri lebih kecil dari nilai kanan. Karena 5 < 10, hasilnya true."
+        },
+        {
+          symbol: ">=",
+          name: "Lebih Besar atau Sama Dengan",
+          expr: "5 >= 5",
+          result: a >= 5,
+          explanation: "Operator >= bernilai true jika nilai kiri lebih besar atau sama dengan nilai kanan. Karena 5 = 5, hasilnya true."
+        },
+        {
+          symbol: "<=",
+          name: "Lebih Kecil atau Sama Dengan",
+          expr: "5 <= 10",
+          result: a <= c,
+          explanation: "Operator <= bernilai true jika nilai kiri lebih kecil atau sama dengan nilai kanan. Karena 5 < 10, hasilnya true."
+        }
+      ];
+
+      const grid = document.getElementById("cardGrid");
+
+      operators.forEach((op, i) => {
+        const resultClass = op.result ? "result-true" : "result-false";
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <span class="card-number">0${i + 1}</span>
+          <div class="op-symbol">${op.symbol}</div>
+          <div class="op-name">${op.name}</div>
+          <div class="comparison-row">
+            <span class="val">${op.expr.split(/[=!<>]+/)[0].trim()}</span>
+            <span class="op">${op.symbol}</span>
+            <span class="val">${op.expr.split(/[=!<>]+/).pop().trim()}</span>
+            <span class="arrow">→</span>
+            <span class="result-pill ${resultClass}">${op.result}</span>
+          </div>
+          <div class="explanation">${op.explanation}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Conclusion
+      const conclusion = document.createElement("div");
+      conclusion.className = "card card-conclusion";
+      conclusion.innerHTML = `
+        <div class="op-name">Kesimpulan</div>
+        <div class="explanation" style="border-top:none; padding-top:0; margin-top:0; font-size:14px; line-height:1.8">
+          Operator perbandingan dalam JavaScript digunakan untuk membandingkan dua nilai dan menghasilkan nilai boolean <span style="color:var(--accent3);font-family:'Space Mono',monospace">true</span> atau <span style="color:var(--accent2);font-family:'Space Mono',monospace">false</span>. Operator ini sangat penting dalam logika program, percabangan (if/else), validasi data, dan pengambilan keputusan. Penting untuk memahami perbedaan antara <span style="color:var(--accent);font-family:'Space Mono',monospace">==</span> dan <span style="color:var(--accent);font-family:'Space Mono',monospace">===</span> — gunakan <span style="color:var(--accent);font-family:'Space Mono',monospace">===</span> untuk perbandingan yang lebih aman dan menghindari konversi tipe yang tidak terduga.
+        </div>
+      `;
+      grid.appendChild(conclusion);
+    </script>
+  </body>
+</html>
